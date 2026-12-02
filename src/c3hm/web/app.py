@@ -14,6 +14,7 @@ from flask import Flask, abort, g, redirect, render_template, request, url_for
 from c3hm.export import (
     ExportError,
     export_notes,
+    export_print_sheets,
     export_rubric_markdown,
     export_rubric_pdf,
     feedback_html,
@@ -344,6 +345,14 @@ def create_app(workspace: Workspace) -> Flask:
     def exports_rubric_pdf():
         try:
             path = export_rubric_pdf(workspace)
+        except (ExportError, WorkspaceError) as e:
+            return render_template("partials/exports.html", **_exports_context(error=str(e)))
+        return render_template("partials/exports.html", **_exports_context(written=path))
+
+    @app.post("/exports/fiches")
+    def exports_print_sheets():
+        try:
+            path = export_print_sheets(workspace)
         except (ExportError, WorkspaceError) as e:
             return render_template("partials/exports.html", **_exports_context(error=str(e)))
         return render_template("partials/exports.html", **_exports_context(written=path))

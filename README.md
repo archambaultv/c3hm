@@ -28,6 +28,7 @@ c3hm create-notes [DOSSIER] [-f]    # crée les fichiers de notes (prêt à êtr
 c3hm unpack DOSSIER                 # décompresse et nettoie les remises Omnivox
 c3hm clean DOSSIER                  # supprime node_modules, .venv, etc.
 c3hm export [DOSSIER]               # sortie/ : notes Omnivox, rétroactions PDF, grille vierge
+c3hm print-sheets [DOSSIER]         # sortie/fiches.pdf : grille + une fiche vierge par étudiant, à imprimer
 ```
 
 ## Dossier de travail
@@ -47,6 +48,7 @@ tp1/
     ├── notes_omnivox.xlsx
     ├── grille.md
     ├── grille.pdf
+    ├── fiches.pdf           écrit par c3hm print-sheets
     ├── Travaux.zip
     └── retroaction/
         └── Tremblay_Alice_1234567.pdf

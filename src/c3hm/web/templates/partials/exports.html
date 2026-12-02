@@ -34,4 +34,12 @@
         </div>
         <pre id="md" hidden>{{ markdown }}</pre>
     </fieldset>
+
+    <fieldset>
+        <legend>Impression</legend>
+        <div class="actions">
+            <button type="button" class="btn" hx-post="{{ url_for('exports_print_sheets') }}" hx-target="#exports" hx-swap="outerHTML">Fiches à imprimer (PDF)</button>
+        </div>
+        <p class="muted">Un seul PDF : la grille complète, puis une page vierge par étudiant, regroupés par équipe.</p>
+    </fieldset>
 </div>

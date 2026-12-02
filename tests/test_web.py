@@ -200,3 +200,10 @@ def test_mettre_en_commun_en_liste_ne_remplace_que_la_fiche(graded_client, grade
         "/etudiant/1111111/mettre-en-commun", data={"critere": "Tests", "source": "1111111"}
     ).get_data(as_text=True)
     assert 'id="fiche-2"' in html and 'id="grille"' not in html
+
+
+def test_exporter_les_fiches_a_imprimer(client, workspace):
+    assert "Fiches à imprimer" in client.get("/exports").get_data(as_text=True)
+    page = client.post("/exports/fiches").get_data(as_text=True)
+    assert "sortie/fiches.pdf" in page
+    assert (workspace.root / "sortie" / "fiches.pdf").is_file()

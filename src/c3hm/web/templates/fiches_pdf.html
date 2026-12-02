@@ -1,0 +1,61 @@
+{# Fiches à imprimer : la grille complète au début, puis une page par étudiant, regroupés par équipe. #}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>{{ evaluation.title }} — fiches</title>
+{% include "partials/pdf_style.html" %}
+<style>
+@page feuille { size: letter portrait; margin: 1.2cm; }
+.feuille { page: feuille; break-before: page; display: flex; flex-direction: column; min-height: 25.3cm; }
+.entete { margin-bottom: 8px; }
+.entete-ligne { display: table; width: 100%; }
+.entete-nom { display: table-cell; vertical-align: middle; padding-right: 16px; }
+.entete-note { display: table-cell; vertical-align: middle; width: 1%; }
+.entete .sub { margin: 0; }
+.case-note { border: 1px solid #1f2933; border-radius: 3px; padding: 1px 8px; font-size: 10pt; white-space: nowrap; }
+.case-note .blanc { display: inline-block; width: 1.3cm; border-bottom: 1px solid #1f2933; }
+.critere { flex: 1; display: flex; flex-direction: column; border: 1px solid #d9dde3; border-radius: 4px; padding: 5px 8px; margin-bottom: 6px; break-inside: avoid; }
+.critere-nom { font-weight: 600; font-size: 10.5pt; }
+.niveaux { margin: 4px 0 2px; font-size: 9pt; }
+.niveau { display: inline-block; margin-right: 12px; white-space: nowrap; }
+.points { color: #6b7280; }
+.case { display: inline-block; width: 9pt; height: 9pt; border: 1px solid #1f2933; border-radius: 2px; vertical-align: -1.5pt; margin-right: 4px; }
+.lignes { flex: 1; min-height: 1.4cm; background-image: linear-gradient(to bottom, transparent calc(0.7cm - 0.6pt), #c9ced6 calc(0.7cm - 0.6pt)); background-size: 100% 0.7cm; }
+.critere.general { flex: 0.8; margin-bottom: 0; }
+</style>
+</head>
+<body>
+<section class="grille-complete">
+{% include "partials/grille_pdf_corps.html" %}
+</section>
+
+{% for team, members in groups %}
+{% for student in members %}
+<section class="feuille">
+    <div class="entete">
+        <div class="entete-ligne">
+            <div class="entete-nom"><h1>{{ student.fullname() }}</h1></div>
+            <div class="entete-note"><div class="case-note">Note : <span class="blanc"></span> / 100</div></div>
+        </div>
+        <p class="sub">
+            {% if team %}{{ team_label(team) }}{% set others = members|reject("equalto", student)|map(attribute="firstname")|list %}{% if others %} (avec {{ others|join(", ") }}){% endif %} — {% endif %}
+            {{ evaluation.title }} — {{ evaluation.course }}
+        </p>
+    </div>
+    {% for crit in evaluation.criteria %}
+    <div class="critere">
+        <div class="critere-nom">{{ crit.label }} <span class="weight">{{ crit.weight }} %</span></div>
+        <div class="niveaux">{% for lvl in evaluation.scale %}<span class="niveau"><span class="case"></span>{{ lvl.label }} <span class="points">({{ round_half_up(crit.weight * lvl.percentage / 100) }})</span></span>{% endfor %}</div>
+        <div class="lignes"></div>
+    </div>
+    {% endfor %}
+    <div class="critere general">
+        <div class="critere-nom">Commentaire général</div>
+        <div class="lignes"></div>
+    </div>
+</section>
+{% endfor %}
+{% endfor %}
+</body>
+</html>
