@@ -1,6 +1,17 @@
 """Exports : tableur Omnivox, rétroaction PDF, grille, nettoyage du dossier."""
 
-from c3hm.export import export_all, export_notes, feedback_html, gather, omnivox_rows, ready_grades, rubric_markdown
+from c3hm.export import (
+    export_all,
+    export_notes,
+    feedback_html,
+    gather,
+    omnivox_rows,
+    print_groups,
+    print_sheets_html,
+    ready_grades,
+    rubric_markdown,
+    team_label,
+)
 from c3hm.model import Student
 
 
@@ -63,3 +74,24 @@ def test_markdown_assaini():
     assert "onerror" not in html
     assert "<script" not in html
     assert "javascript:" not in html
+
+
+def test_fiches_a_imprimer_par_equipe_apres_la_grille(evaluation, students):
+    groupes = print_groups(students)
+    assert [(equipe, [s.firstname for s in membres]) for equipe, membres in groupes] == [
+        ("A", ["Bob", "Alice"]),
+        (None, ["Chloé"]),  # sans équipe : à la fin
+    ]
+
+    html = print_sheets_html(evaluation, students)
+    assert html.count('class="feuille"') == 3
+    assert html.index("Lisible.") < html.index("Bob Roy") < html.index("Alice Tremblay") < html.index("Chloé Gagnon")
+    assert "Équipe A (avec Alice)" in html
+    # points par niveau, arrondis : Qualité du code (30 %) × Acquis (75 %) = 22.5 -> 23
+    assert 'Acquis <span class="points">(23)</span>' in html
+
+
+def test_nom_dequipe_sans_repetition():
+    assert team_label("A") == "Équipe A"
+    assert team_label("Équipe 1") == "Équipe 1"
+    assert team_label("equipe 2") == "equipe 2"

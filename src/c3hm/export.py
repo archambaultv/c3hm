@@ -24,7 +24,10 @@ from c3hm.model import (
     compute_grade,
     level_color,
     merge_notes,
+    normalize_label,
     round_half_up,
+    sort_students,
+    teams,
 )
 from c3hm.storage import Workspace, safe_filename
 
@@ -33,6 +36,7 @@ FEEDBACK_DIR = "retroaction"
 OMNIVOX_FILE = "notes_omnivox.xlsx"
 RUBRIC_MD_FILE = "grille.md"
 RUBRIC_PDF_FILE = "grille.pdf"
+PRINT_SHEETS_FILE = "fiches.pdf"
 ZIP_FILE = "Travaux.zip"
 
 
@@ -157,6 +161,25 @@ def feedback_html(evaluation: Evaluation, item: StudentGrade) -> str:
     )
 
 
+def team_label(team: str) -> str:
+    """« Équipe A », sans répéter le mot si le nom de l'équipe le contient déjà (« Équipe 1 »)."""
+    return team if normalize_label(team).startswith("equipe") else f"Équipe {team}"
+
+
+def print_groups(students: list[Student]) -> list[tuple[str | None, list[Student]]]:
+    """Étudiants regroupés par équipe, dans l'ordre alphabétique ; ceux sans équipe à la fin."""
+    groups: list[tuple[str | None, list[Student]]] = list(teams(students).items())
+    alone = [s for s in sort_students(students) if not s.team]
+    if alone:
+        groups.append((None, alone))
+    return groups
+
+
+def print_sheets_html(evaluation: Evaluation, students: list[Student]) -> str:
+    template = _environment().get_template("fiches_pdf.html")
+    return template.render(evaluation=evaluation, groups=print_groups(students), team_label=team_label)
+
+
 def write_pdf(html: str, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     HTML(string=html).write_pdf(str(path))
@@ -222,6 +245,17 @@ def export_rubric_pdf(workspace: Workspace) -> Path:
     evaluation = _checked_evaluation(workspace)
     path = workspace.root / OUTPUT_DIR / RUBRIC_PDF_FILE
     write_pdf(rubric_html(evaluation), path)
+    return path
+
+
+def export_print_sheets(workspace: Workspace) -> Path:
+    """Un seul PDF à imprimer : la grille complète, puis une fiche vierge par étudiant."""
+    evaluation = _checked_evaluation(workspace)
+    students = workspace.load_students()
+    if not students:
+        raise ExportError(f"Aucun étudiant dans {workspace.STUDENTS_FILE}.")
+    path = workspace.root / OUTPUT_DIR / PRINT_SHEETS_FILE
+    write_pdf(print_sheets_html(evaluation, students), path)
     return path
 
 
